@@ -3,9 +3,11 @@ const path = require('node:path');
 const { Client, Collection, GatewayIntentBits } = require('discord.js');
 const { discordToken } = require('./config.js');
 const logger = require('./logger.js');
+const http = require('node:http');
 
 // โหลด token จาก .env / config
 const TOKEN = discordToken;
+
 
 // 1. ตั้งค่า Client
 const client = new Client({
@@ -49,6 +51,15 @@ for (const file of eventFiles) {
         client.on(event.name, (...args) => event.execute(...args, client));
     }
 }
+
+const port = process.env.PORT || 3000;
+
+http.createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('Bot is running!');
+}).listen(port, () => {
+    console.log(`Health check server listening on port ${port}`);
+});
 
 // 4. เข้าสู่ระบบ (Login)
 client.login(TOKEN);
